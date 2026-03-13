@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MediCore{% endblock %} — MediCore Health</title>
+    <meta name="description" content="AI-powered Healthcare Monitoring Dashboard">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1/src/index.js" type="module" defer></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+<div class="app-shell">
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">🏥</div>
+            <span class="brand-name">MediCore</span>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li class="nav-section-label">Main</li>
+
+            <li class="nav-item">
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint in ['patient_dashboard','doctor_dashboard','receptionist_dashboard'] %}active{% endif %}">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+            </li>
+
+            {% if current_user.role == 'patient' %}
+            <li class="nav-item">
+                <a href="{{ url_for('appointments.book_appointment') }}" class="nav-link {% if request.endpoint == 'appointments.book_appointment' %}active{% endif %}">
+                    <span class="nav-icon">📅</span> Book Appointment
+                </a>
+            </li>
+            {% endif %}
+
+            {% if current_user.role == 'receptionist' %}
+            <li class="nav-item">
+                <a href="{{ url_for('appointments.book_appointment') }}" class="nav-link {% if request.endpoint == 'appointments.book_appointment' %}active{% endif %}">
+                    <span class="nav-icon">📅</span> Book Appointment
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('doctors.list_doctors') }}" class="nav-link {% if request.endpoint == 'doctors.list_doctors' %}active{% endif %}">
+                    <span class="nav-icon">👨‍⚕️</span> Manage Doctors
+                </a>
+            </li>
+            {% endif %}
+
+            <li class="nav-section-label">Account</li>
+
+            <li class="nav-item">
+                <a href="{{ url_for('auth.logout') }}" class="nav-link">
+                    <span class="nav-icon">🚪</span> Logout
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="d-flex align-center gap-8">
+                <div class="user-avatar" style="width:32px;height:32px;font-size:12px;">
+                    {{ current_user.name[0]|upper if current_user.name else 'U' }}
+                </div>
+                <div>
+                    <div style="font-size:13px;font-weight:600;color:var(--text-primary)">{{ current_user.name }}</div>
+                    <div style="font-size:11px;color:var(--text-secondary)">{{ current_user.role|capitalize }}</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ── Main Content ── -->
+    <div class="main-content">
+
+        <!-- Top Navbar -->
+        <nav class="top-navbar">
+            <div class="navbar-search">
+                <span>🔍</span>
+                <input type="text" placeholder="Search patients, doctors...">
+            </div>
+            <div class="navbar-right">
+                <!-- Notifications -->
+                <div class="dropdown-wrapper">
+                    <div class="navbar-icon-btn" title="Notifications" id="notifToggle">
+                        🔔
+                        <span class="notif-badge"></span>
+                    </div>
+                    <div class="navbar-dropdown" id="notifDropdown">
+                        <div class="dropdown-header">
+                            <h4>Notifications</h4>
+                            <span class="badge badge-info">3 New</span>
+                        </div>
+                        <div class="dropdown-list">
+                            <div class="dropdown-item">
+                                <div class="dropdown-icon" style="color:var(--accent-blue)">📅</div>
+                                <div class="dropdown-info">
+                                    <div class="dropdown-title">New Appointment</div>
+                                    <div class="dropdown-desc">Sarah Johnson booked for tomorrow at 10:00 AM.</div>
+                                    <div class="dropdown-time">2 mins ago</div>
+                                </div>
+                            </div>
+                            <div class="dropdown-item">
+                                <div class="dropdown-icon" style="color:var(--accent-green)">✅</div>
+                                <div class="dropdown-info">
+                                    <div class="dropdown-title">System Update</div>
+                                    <div class="dropdown-desc">MediCore v2.4.1 has been successfully deployed.</div>
+                                    <div class="dropdown-time">1 hour ago</div>
+                                </div>
+                            </div>
+                            <div class="dropdown-item">
+                                <div class="dropdown-icon" style="color:var(--accent-orange)">⚠️</div>
+                                <div class="dropdown-info">
+                                    <div class="dropdown-title">Security Alert</div>
+                                    <div class="dropdown-desc">Unusual login attempt from a new device detected.</div>
+                                    <div class="dropdown-time">3 hours ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div class="navbar-icon-btn" title="Settings">⚙️</div>
+
+                <!-- User Profile -->
+                <div class="dropdown-wrapper">
+                    <div class="d-flex align-center gap-12 cursor-pointer" id="userToggle" style="cursor:pointer">
+                        <div class="user-info">
+                            <div class="user-name">{{ current_user.name }}</div>
+                            <div class="user-role">{{ current_user.role | capitalize }}</div>
+                        </div>
+                        <div class="user-avatar">{{ current_user.name[0]|upper if current_user.name else 'U' }}</div>
+                    </div>
+                    
+                    <div class="navbar-dropdown user-menu-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <h4>User Menu</h4>
+                        </div>
+                        <div class="user-menu-list">
+                            <div class="user-menu-item">
+                                <span class="user-menu-icon">👤</span> Profile Settings
+                            </div>
+                            <div class="user-menu-item">
+                                <span class="user-menu-icon">🔒</span> Security
+                            </div>
+                            <div class="user-menu-item">
+                                <span class="user-menu-icon">💳</span> Billing
+                            </div>
+                            <div class="user-menu-item logout" onclick="window.location.href='{{ url_for('auth.logout') }}'">
+                                <span class="user-menu-icon">🚪</span> Logout
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Flash Messages -->
+        <div class="page-content" style="padding-bottom: 0; padding-top: 16px;">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-container">
+                        {% for category, message in messages %}
+                            <div class="flash-alert {{ category }}">
+                                {% if category == 'success' %}✅{% elif category == 'danger' %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Page Content -->
+        <div class="page-content fade-in">
+            {% block content %}{% endblock %}
+        </div>
+
+    </div>
+</div>
+
+<!-- ── Reschedule Modal (shared) ── -->
+<div class="modal-overlay" id="rescheduleModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span class="modal-title">Reschedule Appointment</span>
+            <button class="modal-close" onclick="document.getElementById('rescheduleModal').classList.remove('active')">✕</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">New Date</label>
+            <input type="date" class="form-control" id="reschDate" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">New Time</label>
+            <input type="time" class="form-control" id="reschTime" required>
+        </div>
+        <div class="d-flex gap-8 mt-16">
+            <button class="btn btn-outline" onclick="document.getElementById('rescheduleModal').classList.remove('active')">Cancel</button>
+            <button class="btn btn-primary" onclick="submitReschedule()">Reschedule</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Shared reschedule logic
+let currentRescheduleId = null;
+
+function openRescheduleModal(id) {
+    currentRescheduleId = id;
+    document.getElementById('rescheduleModal').classList.add('active');
+}
+
+function submitReschedule() {
+    const date = document.getElementById('reschDate').value;
+    const time = document.getElementById('reschTime').value;
+    if (!date || !time) { alert('Please select both a new date and time.'); return; }
+
+    fetch(`/appointments/reschedule/${currentRescheduleId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date, time })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.message) { alert(data.message); window.location.reload(); }
+        else { alert(data.error || 'Failed to reschedule.'); }
+    })
+    .catch(err => console.error(err));
+}
+
+// Dropdown Toggling Logic
+function setupDropdown(toggleId, dropdownId) {
+    const toggle = document.getElementById(toggleId);
+    const dropdown = document.getElementById(dropdownId);
+    
+    toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // Close other dropdowns
+        document.querySelectorAll('.navbar-dropdown').forEach(d => {
+            if (d.id !== dropdownId) d.classList.remove('active');
+        });
+        dropdown.classList.toggle('active');
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('notifToggle')) setupDropdown('notifToggle', 'notifDropdown');
+    if (document.getElementById('userToggle')) setupDropdown('userToggle', 'userDropdown');
+    
+    // Close dropdowns on click outside
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.navbar-dropdown').forEach(d => d.classList.remove('active'));
+    });
+});
+
+function cancelAppointment(id) {
+    if (!confirm('Are you sure you want to cancel this appointment?')) return;
+    fetch(`/appointments/cancel/${id}`, { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+            if (data.message) { alert(data.message); window.location.reload(); }
+            else { alert(data.error || 'An error occurred.'); }
+        })
+        .catch(err => console.error(err));
+}
+</script>
+<!-- Global utilities -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

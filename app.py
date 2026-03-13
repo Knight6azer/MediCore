@@ -1,5 +1,6 @@
 from flask import Flask, render_template, redirect, url_for
 from flask_login import LoginManager, login_required, current_user
+from datetime import datetime
 
 from config import Config
 from models.user import User
@@ -19,6 +20,11 @@ login_manager.init_app(app)
 @login_manager.user_loader
 def load_user(user_id):
     return User.get_by_id(user_id)
+
+# ── Inject current date into all templates ───────────
+@app.context_processor
+def inject_now():
+    return {'now': datetime.now().strftime('%A, %d %B %Y')}
 
 # Register Blueprints
 app.register_blueprint(auth_bp, url_prefix='/auth')
@@ -51,7 +57,6 @@ def doctor_dashboard():
         return "Unauthorized", 403
     return render_template('doctor_dashboard.html')
 
-from datetime import datetime
 from database import db
 
 @app.route('/dashboard/receptionist')
@@ -59,17 +64,17 @@ from database import db
 def receptionist_dashboard():
     if current_user.role != 'receptionist':
         return "Unauthorized", 403
-        
+
     doctors_count = db.users.count_documents({'role': 'doctor'})
-    
+
     today_date = datetime.now().strftime('%Y-%m-%d')
     appointments_today = db.appointments.count_documents({
         'date': today_date,
         'status': {'$ne': 'cancelled'}
     })
-    
-    return render_template('receptionist_dashboard.html', 
-                           doctors_count=doctors_count, 
+
+    return render_template('receptionist_dashboard.html',
+                           doctors_count=doctors_count,
                            appointments_today=appointments_today)
 
 def init_staff_accounts():
@@ -82,7 +87,7 @@ def init_staff_accounts():
             role='receptionist'
         )
         print("Initialized default receptionist account.")
-        
+
     # Create default doctor if not exists
     if not User.get_by_email('doctor1@clinic.com'):
         User.create(
