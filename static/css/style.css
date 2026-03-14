@@ -22,6 +22,23 @@
   
   --border:       hsl(214, 32%, 91%);
   --border-light: hsl(214, 32%, 95%);
+
+  /* Accent Colors (Enhanced) */
+  --accent-blue:      hsl(221, 83%, 53%);
+  --accent-blue-lt:   hsl(221, 83%, 65%);
+  --accent-blue-soft: hsl(221, 83%, 96%);
+
+  --accent-purple:      hsl(262, 83%, 58%);
+  --accent-purple-soft: hsl(262, 83%, 96%);
+
+  --accent-green:       hsl(142, 70%, 45%);
+  --accent-green-soft:  hsl(142, 70%, 96%);
+
+  --accent-orange:      hsl(38, 92%, 50%);
+  --accent-orange-soft: hsl(38, 92%, 96%);
+
+  --accent-red:         hsl(0, 84%, 60%);
+  --accent-red-soft:    hsl(0, 84%, 96%);
   
   /* Shadows & Radius */
   --shadow-sm:    0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -240,10 +257,10 @@ a:hover { color: var(--accent-blue); }
   top: calc(100% + 12px);
   right: 0;
   width: 320px;
-  background: var(--bg-secondary);
+  background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  box-shadow: 0 20px 40px -5px rgba(0,0,0,0.15), 0 8px 16px -8px rgba(0,0,0,0.1);
   opacity: 0;
   visibility: hidden;
   transform: translateY(10px);
@@ -304,7 +321,11 @@ a:hover { color: var(--accent-blue); }
 .dropdown-time { font-size: 11px; color: var(--text-secondary); margin-top: 6px; }
 
 .user-menu-dropdown {
-  width: 240px;
+  width: 260px;
+}
+
+.settings-dropdown {
+  width: 260px;
 }
 
 .user-menu-item {
@@ -339,6 +360,20 @@ a:hover { color: var(--accent-blue); }
 .user-info { text-align: right; }
 .user-info .user-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
 .user-info .user-role { font-size: 11px; color: var(--text-secondary); }
+
+/* Improved User Badge Area */
+.navbar-right .dropdown-wrapper:last-child {
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px 12px;
+  transition: var(--transition);
+}
+
+.navbar-right .dropdown-wrapper:last-child:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
 
 /* ── Page Content ── */
 .page-content {
@@ -391,10 +426,10 @@ a:hover { color: var(--accent-blue); }
   border-radius: var(--radius) var(--radius) 0 0;
 }
 
-.stat-card.blue::before  { background: var(--accent-blue); }
-.stat-card.green::before { background: var(--accent-green); }
-.stat-card.orange::before{ background: var(--accent-orange); }
-.stat-card.purple::before{ background: var(--accent-purple); }
+.stat-card.blue::before  { background: var(--accent-blue); height: 4px; }
+.stat-card.green::before { background: var(--accent-green); height: 4px; }
+.stat-card.orange::before{ background: var(--accent-orange); height: 4px; }
+.stat-card.purple::before{ background: var(--accent-purple); height: 4px; }
 
 .stat-card:hover {
   border-color: var(--accent-blue);
@@ -934,3 +969,48 @@ a:hover { color: var(--accent-blue); }
 }
 
 .loading-pulse { animation: pulse 1.5s ease-in-out infinite; }
+
+/* ── Toggle Switch ── */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: var(--border);
+  border-radius: 24px;
+  transition: var(--transition);
+}
+
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: var(--transition);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background: var(--primary);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(20px);
+}

@@ -138,7 +138,31 @@
                 </div>
 
                 <!-- Settings -->
-                <div class="navbar-icon-btn" title="Settings"><i class="ph ph-gear"></i></div>
+                <div class="dropdown-wrapper">
+                    <div class="navbar-icon-btn" title="Settings" id="settingsToggle">
+                        <i class="ph ph-gear"></i>
+                    </div>
+
+                    <div class="navbar-dropdown settings-dropdown" id="settingsDropdown">
+                        <div class="dropdown-header">
+                            <h4>App Settings</h4>
+                        </div>
+                        <div class="user-menu-list">
+                            <div class="user-menu-item" onclick="window.location.href='{{ url_for('profile') }}#preferences'">
+                                <span class="user-menu-icon"><i class="ph ph-sliders"></i></span> Preferences
+                            </div>
+                            <div class="user-menu-item" onclick="window.location.href='{{ url_for('profile') }}#preferences'">
+                                <span class="user-menu-icon"><i class="ph ph-palette"></i></span> Theme & Display
+                            </div>
+                            <div class="user-menu-item" onclick="window.location.href='{{ url_for('profile') }}#preferences'">
+                                <span class="user-menu-icon"><i class="ph ph-bell-ringing"></i></span> Notifications
+                            </div>
+                            <div class="user-menu-item" onclick="showToast('Help center coming soon!', 'info')">
+                                <span class="user-menu-icon"><i class="ph ph-question"></i></span> Help & Support
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
 
                 <!-- User Profile -->
@@ -153,22 +177,21 @@
                     
                     <div class="navbar-dropdown user-menu-dropdown" id="userDropdown">
                         <div class="dropdown-header">
-                            <h4>User Menu</h4>
+                            <h4>My Account</h4>
                         </div>
                         <div class="user-menu-list">
-                            <div class="user-menu-item">
+                            <div class="user-menu-item" onclick="window.location.href='{{ url_for('profile') }}'">
                                 <span class="user-menu-icon"><i class="ph ph-user"></i></span> Profile Settings
                             </div>
-                            <div class="user-menu-item">
+                            <div class="user-menu-item" onclick="window.location.href='{{ url_for('profile') }}#security'">
                                 <span class="user-menu-icon"><i class="ph ph-lock"></i></span> Security
                             </div>
-                            <div class="user-menu-item">
+                            <div class="user-menu-item" onclick="showToast('Billing module coming soon!', 'info')">
                                 <span class="user-menu-icon"><i class="ph ph-credit-card"></i></span> Billing
                             </div>
                             <div class="user-menu-item logout" onclick="window.location.href='{{ url_for('auth.logout') }}'">
                                 <span class="user-menu-icon"><i class="ph ph-sign-out"></i></span> Logout
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -265,6 +288,7 @@ function setupDropdown(toggleId, dropdownId) {
 
 document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('notifToggle')) setupDropdown('notifToggle', 'notifDropdown');
+    if (document.getElementById('settingsToggle')) setupDropdown('settingsToggle', 'settingsDropdown');
     if (document.getElementById('userToggle')) setupDropdown('userToggle', 'userDropdown');
     
     // Close dropdowns on click outside

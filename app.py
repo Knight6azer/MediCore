@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, url_for
+from flask import Flask, render_template, redirect, url_for, request, flash, jsonify
 from flask_login import LoginManager, login_required, current_user
 from datetime import datetime
 
@@ -76,6 +76,57 @@ def receptionist_dashboard():
     return render_template('receptionist_dashboard.html',
                            doctors_count=doctors_count,
                            appointments_today=appointments_today)
+
+
+# ── Profile & Settings ────────────────────────────────
+@app.route('/profile')
+@login_required
+def profile():
+    return render_template('profile.html')
+
+@app.route('/profile/update', methods=['POST'])
+@login_required
+def profile_update():
+    name = request.form.get('name', '').strip()
+    email = request.form.get('email', '').strip()
+
+    if not name or not email:
+        flash('Name and email are required.', 'danger')
+        return redirect(url_for('profile'))
+
+    # Check if email is already taken by another user
+    existing = User.get_by_email(email)
+    if existing and existing.id != current_user.id:
+        flash('That email address is already in use.', 'warning')
+        return redirect(url_for('profile'))
+
+    User.update_profile(current_user.id, name, email)
+    flash('Profile updated successfully.', 'success')
+    return redirect(url_for('profile'))
+
+@app.route('/profile/change-password', methods=['POST'])
+@login_required
+def change_password():
+    current_pw = request.form.get('current_password', '')
+    new_pw = request.form.get('new_password', '')
+    confirm_pw = request.form.get('confirm_password', '')
+
+    if not current_user.check_password(current_pw):
+        flash('Current password is incorrect.', 'danger')
+        return redirect(url_for('profile'))
+
+    if len(new_pw) < 6:
+        flash('New password must be at least 6 characters.', 'warning')
+        return redirect(url_for('profile'))
+
+    if new_pw != confirm_pw:
+        flash('New passwords do not match.', 'danger')
+        return redirect(url_for('profile'))
+
+    User.change_password(current_user.id, new_pw)
+    flash('Password changed successfully.', 'success')
+    return redirect(url_for('profile'))
+
 
 def init_staff_accounts():
     # Create default receptionist if not exists

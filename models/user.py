@@ -41,3 +41,20 @@ class User(UserMixin):
 
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
+
+    @staticmethod
+    def update_profile(user_id, name, email):
+        """Update a user's name and email."""
+        db.users.update_one(
+            {'_id': ObjectId(user_id)},
+            {'$set': {'name': name, 'email': email}}
+        )
+
+    @staticmethod
+    def change_password(user_id, new_password):
+        """Change a user's password."""
+        password_hash = generate_password_hash(new_password)
+        db.users.update_one(
+            {'_id': ObjectId(user_id)},
+            {'$set': {'password_hash': password_hash}}
+        )

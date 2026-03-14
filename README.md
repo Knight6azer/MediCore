@@ -52,12 +52,13 @@ medicore/
 │
 ├── static/
 │   ├── css/style.css       # Soft UI / Glassmorphism design system (HSL tokens)
-│   └── js/main.js          # Global JS utilities
+│   └── js/main.js          # Global JS utilities (toast, debounce, date format)
 │
 └── templates/
     ├── base.html                   # Shared layout: sidebar + glassmorphic navbar
     ├── login.html                  # Split-screen Soft UI login
     ├── register.html               # Patient registration
+    ├── profile.html                # Profile settings, security & preferences
     ├── patient_dashboard.html      # Health vitals, appointments, AI checker, chart
     ├── doctor_dashboard.html       # Schedule, stats, weekly bar chart
     ├── receptionist_dashboard.html # System overview, all appointments, doughnut chart
@@ -149,6 +150,13 @@ On first run, the app auto-creates these staff accounts:
 | PUT | `/doctors/<id>` | Update doctor profile |
 | DELETE | `/doctors/<id>` | Delete doctor |
 
+### Profile & Settings
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/profile` | Profile & settings page |
+| POST | `/profile/update` | Update name & email |
+| POST | `/profile/change-password` | Change password |
+
 ---
 
 ## 🤖 AI Symptom Checker
@@ -189,6 +197,7 @@ MediCore uses a modern **Soft UI / Glassmorphism** design aesthetic:
 - **Patient**: Health vitals (mock), upcoming appointments table, weekly activity chart, AI symptom checker with quick-tag chips
 - **Doctor**: Today's patients schedule, total patient count, appointment completion rate, patient rating, weekly bar chart
 - **Receptionist**: System-wide appointment table with filter tabs (All/Booked/Cancelled), doughnut status chart, daily trend chart
+- **All Roles**: Profile management (name/email update), password change, notification preferences with toggle switches
 
 ---
 
