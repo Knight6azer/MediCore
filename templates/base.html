@@ -62,6 +62,12 @@
             <li class="nav-section-label">Account</li>
 
             <li class="nav-item">
+                <a href="{{ url_for('profile') }}" class="nav-link {% if request.endpoint == 'profile' %}active{% endif %}">
+                    <span class="nav-icon"><i class="ph ph-user-circle"></i></span> Profile
+                </a>
+            </li>
+
+            <li class="nav-item">
                 <a href="{{ url_for('auth.logout') }}" class="nav-link">
                     <span class="nav-icon"><i class="ph ph-sign-out"></i></span> Logout
                 </a>
@@ -89,7 +95,7 @@
         <nav class="top-navbar">
             <div class="navbar-search">
                 <i class="ph ph-magnifying-glass"></i>
-                <input type="text" placeholder="Search patients, doctors...">
+                <input type="text" placeholder="Search pages..." id="globalSearch" oninput="handleSearch(this.value)">
             </div>
 
             <div class="navbar-right">
@@ -256,7 +262,7 @@ function openRescheduleModal(id) {
 function submitReschedule() {
     const date = document.getElementById('reschDate').value;
     const time = document.getElementById('reschTime').value;
-    if (!date || !time) { alert('Please select both a new date and time.'); return; }
+    if (!date || !time) { showToast('Please select both a new date and time.', 'warning'); return; }
 
     fetch(`/appointments/reschedule/${currentRescheduleId}`, {
         method: 'POST',
@@ -265,10 +271,10 @@ function submitReschedule() {
     })
     .then(r => r.json())
     .then(data => {
-        if (data.message) { alert(data.message); window.location.reload(); }
-        else { alert(data.error || 'Failed to reschedule.'); }
+        if (data.message) { showToast(data.message, 'success'); setTimeout(() => window.location.reload(), 1200); }
+        else { showToast(data.error || 'Failed to reschedule.', 'danger'); }
     })
-    .catch(err => console.error(err));
+    .catch(() => showToast('Network error. Try again.', 'danger'));
 }
 
 // Dropdown Toggling Logic
@@ -302,10 +308,19 @@ function cancelAppointment(id) {
     fetch(`/appointments/cancel/${id}`, { method: 'POST' })
         .then(r => r.json())
         .then(data => {
-            if (data.message) { alert(data.message); window.location.reload(); }
-            else { alert(data.error || 'An error occurred.'); }
+            if (data.message) { showToast(data.message, 'success'); setTimeout(() => window.location.reload(), 1200); }
+            else { showToast(data.error || 'An error occurred.', 'danger'); }
         })
-        .catch(err => console.error(err));
+        .catch(() => showToast('Network error. Try again.', 'danger'));
+}
+
+// Global search — filters sidebar nav links
+function handleSearch(query) {
+    const q = query.toLowerCase().trim();
+    document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = (!q || text.includes(q)) ? '' : 'none';
+    });
 }
 </script>
 <!-- Global utilities -->

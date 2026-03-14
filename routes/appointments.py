@@ -1,27 +1,45 @@
 from flask import Blueprint, jsonify, request, render_template, redirect, url_for
 from flask_login import login_required, current_user
-from utils.scheduler import get_available_slots, create_appointment
-from models.doctor import Doctor
+from bson.objectid import ObjectId
+
 from database import db
+from models.doctor import Doctor
+from models.user import User
+from utils.scheduler import get_available_slots, create_appointment
 
 appointments_bp = Blueprint('appointments', __name__)
 
+
+def serialize_appointment(appt):
+    """Enrich a raw MongoDB appointment document with doctor/patient names."""
+    appt['appointment_id'] = str(appt['_id'])
+    appt['_id'] = str(appt['_id'])
+
+    doctor = Doctor.get_by_id(appt.get('doctor_id'))
+    if doctor:
+        appt['doctor_name'] = f"Dr. {doctor.name} ({doctor.specialization})"
+    else:
+        doc_user = User.get_by_id(appt.get('doctor_id'))
+        appt['doctor_name'] = f"Dr. {doc_user.name}" if doc_user else "Unknown Doctor"
+
+    patient = User.get_by_id(appt.get('patient_id'))
+    appt['patient_name'] = patient.name if patient else "Unknown Patient"
+
+    return appt
+
+
+# ── Available Slots ──────────────────────────────────
 @appointments_bp.route('/available-slots/<doctor_id>/<date>', methods=['GET'])
 @login_required
 def available_slots(doctor_id, date):
-    """
-    Returns the available slots for a specific doctor on a selected date.
-    Output: JSON response matching {"available_slots": ["09:00", "09:30"]}
-    """
     slots = get_available_slots(doctor_id, date)
-    return jsonify({
-        "available_slots": slots
-    })
+    return jsonify({"available_slots": slots})
 
+
+# ── Book ─────────────────────────────────────────────
 @appointments_bp.route('/book', methods=['GET', 'POST'])
 @login_required
 def book_appointment():
-    # Doctors are not allowed to book appointments
     if current_user.role == 'doctor':
         if request.method == 'GET':
             return redirect(url_for('doctor_dashboard'))
@@ -34,49 +52,28 @@ def book_appointment():
     data = request.json
     if not data:
         return jsonify({"error": "No booking data provided."}), 400
-        
+
     doctor_id = data.get('doctor_id')
     date = data.get('date')
     time = data.get('time')
-    
+
     if not doctor_id or not date or not time:
         return jsonify({"error": "Missing required fields."}), 400
-        
+
     success, message = create_appointment(
         doctor_id=doctor_id,
         patient_id=current_user.id,
         date=date,
         time=time
     )
-    
+
     if not success:
         return jsonify({"error": message}), 409
-        
+
     return jsonify({"message": "Appointment booked successfully", "appointment_id": message}), 201
 
-from models.user import User
 
-from bson.objectid import ObjectId
-
-def serialize_appointment(appt):
-    appt['appointment_id'] = str(appt['_id'])
-    appt['_id'] = str(appt['_id'])
-    
-    # Enrich with doctor name
-    doctor = Doctor.get_by_id(appt.get('doctor_id'))
-    if doctor:
-        appt['doctor_name'] = f"Dr. {doctor.name} ({doctor.specialization})"
-    else:
-        # Fallback to User collection if doctor_id represents a user_id
-        doc_user = User.get_by_id(appt.get('doctor_id'))
-        appt['doctor_name'] = f"Dr. {doc_user.name}" if doc_user else "Unknown Doctor"
-        
-    # Enrich with patient name
-    patient = User.get_by_id(appt.get('patient_id'))
-    appt['patient_name'] = patient.name if patient else "Unknown Patient"
-    
-    return appt
-
+# ── My Appointments (Patient) ────────────────────────
 @appointments_bp.route('/my', methods=['GET'])
 @login_required
 def my_appointments():
@@ -86,19 +83,19 @@ def my_appointments():
     }))
     return jsonify([serialize_appointment(a) for a in appointments]), 200
 
+
+# ── Doctor Appointments ──────────────────────────────
 @appointments_bp.route('/doctor', methods=['GET'])
 @login_required
 def doctor_appointments():
     if current_user.role != 'doctor':
         return jsonify({'error': 'Unauthorized'}), 403
-        
+
     doctor_obj = Doctor.get_by_email(current_user.email)
-    
-    # Check both the user DB id and the Doctor object ID to be safe against schema nuances.
     query_doctor_id = str(current_user.id)
     if doctor_obj:
         query_doctor_id = str(doctor_obj.id)
-        
+
     appointments = list(db.appointments.find({
         '$or': [
             {'doctor_id': str(current_user.id)},
@@ -106,18 +103,22 @@ def doctor_appointments():
         ],
         'status': {'$ne': 'cancelled'}
     }))
-    
+
     return jsonify([serialize_appointment(a) for a in appointments]), 200
 
+
+# ── All Appointments (Receptionist) ──────────────────
 @appointments_bp.route('/all', methods=['GET'])
 @login_required
 def all_appointments():
     if current_user.role != 'receptionist':
         return jsonify({'error': 'Unauthorized'}), 403
-        
+
     appointments = list(db.appointments.find())
     return jsonify([serialize_appointment(a) for a in appointments]), 200
 
+
+# ── Cancel ───────────────────────────────────────────
 @appointments_bp.route('/cancel/<appointment_id>', methods=['POST'])
 @login_required
 def cancel_appointment(appointment_id):
@@ -133,13 +134,14 @@ def cancel_appointment(appointment_id):
     if not appointment:
         return jsonify({"error": "Appointment not found"}), 404
 
-    # Ensure patient can only cancel their own
     if current_user.role == 'patient' and appointment.get('patient_id') != str(current_user.id):
         return jsonify({"error": "Unauthorized"}), 403
 
     db.appointments.update_one({"_id": obj_id}, {"$set": {"status": "cancelled"}})
     return jsonify({"message": "Appointment cancelled successfully"}), 200
 
+
+# ── Reschedule ───────────────────────────────────────
 @appointments_bp.route('/reschedule/<appointment_id>', methods=['POST'])
 @login_required
 def reschedule_appointment(appointment_id):
@@ -162,10 +164,8 @@ def reschedule_appointment(appointment_id):
     if current_user.role == 'patient' and appointment.get('patient_id') != str(current_user.id):
         return jsonify({"error": "Unauthorized"}), 403
 
-    # Cancel old appointment
     db.appointments.update_one({"_id": obj_id}, {"$set": {"status": "cancelled"}})
 
-    # Attempt to create new
     success, message = create_appointment(
         doctor_id=appointment.get('doctor_id'),
         patient_id=appointment.get('patient_id'),
@@ -174,7 +174,6 @@ def reschedule_appointment(appointment_id):
     )
 
     if not success:
-        # Revert cancellation if new slot is blocked
         db.appointments.update_one({"_id": obj_id}, {"$set": {"status": appointment.get("status", "booked")}})
         return jsonify({"error": message}), 409
 

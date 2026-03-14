@@ -3,6 +3,7 @@ from flask_login import LoginManager, login_required, current_user
 from datetime import datetime
 
 from config import Config
+from database import db
 from models.user import User
 from routes.auth import auth_bp
 from routes.doctors import doctors_bp
@@ -31,6 +32,8 @@ app.register_blueprint(auth_bp, url_prefix='/auth')
 app.register_blueprint(doctors_bp, url_prefix='/doctors')
 app.register_blueprint(appointments_bp, url_prefix='/appointments')
 
+
+# ── Dashboard Routes ─────────────────────────────────
 @app.route('/')
 def index():
     if current_user.is_authenticated:
@@ -57,8 +60,6 @@ def doctor_dashboard():
         return "Unauthorized", 403
     return render_template('doctor_dashboard.html')
 
-from database import db
-
 @app.route('/dashboard/receptionist')
 @login_required
 def receptionist_dashboard():
@@ -66,7 +67,6 @@ def receptionist_dashboard():
         return "Unauthorized", 403
 
     doctors_count = db.users.count_documents({'role': 'doctor'})
-
     today_date = datetime.now().strftime('%Y-%m-%d')
     appointments_today = db.appointments.count_documents({
         'date': today_date,
@@ -94,7 +94,6 @@ def profile_update():
         flash('Name and email are required.', 'danger')
         return redirect(url_for('profile'))
 
-    # Check if email is already taken by another user
     existing = User.get_by_email(email)
     if existing and existing.id != current_user.id:
         flash('That email address is already in use.', 'warning')
@@ -128,8 +127,8 @@ def change_password():
     return redirect(url_for('profile'))
 
 
+# ── Initialization ────────────────────────────────────
 def init_staff_accounts():
-    # Create default receptionist if not exists
     if not User.get_by_email('receptionist@clinic.com'):
         User.create(
             name='System Receptionist',
@@ -139,7 +138,6 @@ def init_staff_accounts():
         )
         print("Initialized default receptionist account.")
 
-    # Create default doctor if not exists
     if not User.get_by_email('doctor1@clinic.com'):
         User.create(
             name='System Doctor',
@@ -149,7 +147,6 @@ def init_staff_accounts():
         )
         print("Initialized default doctor account.")
 
-# Run the initialization step
 init_staff_accounts()
 
 if __name__ == '__main__':
