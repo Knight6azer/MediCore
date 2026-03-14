@@ -1,6 +1,6 @@
 # MediCore — AI-Powered Healthcare Dashboard
 
-> **A full-stack clinic management system with a premium dark SaaS dashboard UI, role-based access, appointment scheduling, health analytics, and an AI symptom checker.**
+> **A full-stack clinic management system with a premium Soft UI dashboard, role-based access control, appointment scheduling, real-time analytics, and an AI symptom checker.**
 
 ---
 
@@ -10,7 +10,9 @@
 |---|---|
 | Backend | Python 3, Flask, Flask-Login |
 | Database | MongoDB (via PyMongo) |
-| Frontend | Jinja2 Templates, Vanilla CSS (dark design system), Chart.js |
+| Frontend | Jinja2 Templates, Vanilla CSS (Soft UI / Glassmorphism design system), Chart.js |
+| Icons | Phosphor Icons (CDN) |
+| Typography | Inter + Outfit (Google Fonts) |
 | Auth | Session-based with Flask-Login, bcrypt password hashing |
 
 ---
@@ -20,8 +22,8 @@
 | Role | Access |
 |---|---|
 | **Patient** | Book/cancel/reschedule appointments, view health dashboard, AI symptom checker |
-| **Doctor** | View today's schedule, appointment history, weekly chart |
-| **Receptionist** | Manage all appointments, manage doctors (add/edit/delete), system overview |
+| **Doctor** | View today's schedule, appointment history, weekly analytics chart |
+| **Receptionist** | Manage all appointments, manage doctors (add/edit/delete), system-wide overview |
 
 ---
 
@@ -49,19 +51,18 @@ medicore/
 │   └── scheduler.py        # Slot generation & double-booking prevention
 │
 ├── static/
-│   ├── css/style.css       # Full dark SaaS design system
+│   ├── css/style.css       # Soft UI / Glassmorphism design system (HSL tokens)
 │   └── js/main.js          # Global JS utilities
 │
 └── templates/
-    ├── base.html                   # Shared layout: sidebar + navbar
-    ├── login.html                  # Split-screen dark login
+    ├── base.html                   # Shared layout: sidebar + glassmorphic navbar
+    ├── login.html                  # Split-screen Soft UI login
     ├── register.html               # Patient registration
-    ├── patient_dashboard.html      # Health stats, appointments, AI checker, chart
-    ├── doctor_dashboard.html       # Schedule, stats, weekly chart
-    ├── receptionist_dashboard.html # System overview, all appointments, charts
-    ├── book_appointment.html       # Doctor + date + slot picker
-    ├── manage_doctors.html         # Doctor CRUD table + modals
-    └── schedule.html               # Schedule placeholder
+    ├── patient_dashboard.html      # Health vitals, appointments, AI checker, chart
+    ├── doctor_dashboard.html       # Schedule, stats, weekly bar chart
+    ├── receptionist_dashboard.html # System overview, all appointments, doughnut chart
+    ├── book_appointment.html       # Doctor + date + dynamic slot picker
+    └── manage_doctors.html         # Doctor CRUD table + modals
 ```
 
 ---
@@ -155,37 +156,46 @@ On first run, the app auto-creates these staff accounts:
 The patient dashboard includes a client-side **AI Symptom Checker**:
 - User types symptoms (e.g., *"chest pain"*, *"headache"*, *"skin rash"*)
 - Maps to the appropriate specialist (cardiologist, neurologist, dermatologist, etc.)
-- 20+ symptom categories supported — runs fully in the browser, no external API
+- 20+ symptom categories supported — runs fully in the browser, no external API needed
+
+Quick-tag chips are provided for common symptoms for a faster experience.
 
 ---
 
 ## 🎨 UI Design System
 
-| Token | Value |
-|---|---|
-| Background | `#0F172A` |
-| Card | `#1E293B` |
-| Accent Blue | `#6366F1` |
-| Accent Green | `#22C55E` |
-| Accent Orange | `#F97316` |
-| Text Primary | `#E2E8F0` |
-| Text Secondary | `#94A3B8` |
-| Border | `#334155` |
+MediCore uses a modern **Soft UI / Glassmorphism** design aesthetic:
+
+| Token | Value | Purpose |
+|---|---|---|
+| `--primary` | `hsl(221, 83%, 53%)` | Primary blue |
+| `--bg-main` | `hsl(210, 40%, 96%)` | Page background |
+| `--bg-card` | `hsl(0, 0%, 100%)` | Card surfaces |
+| `--text-main` | `hsl(222, 47%, 11%)` | Body text |
+| `--text-muted` | `hsl(215, 16%, 47%)` | Secondary text |
+| `--border` | `hsl(214, 32%, 91%)` | Borders |
+| `--success` | `hsl(142, 70%, 45%)` | Success state |
+| `--danger` | `hsl(0, 84%, 60%)` | Danger/error state |
+| `--warning` | `hsl(38, 92%, 50%)` | Warning state |
+
+**Typography:** `Outfit` (headings) + `Inter` (body) from Google Fonts  
+**Icons:** [Phosphor Icons](https://phosphoricons.com/) — lightweight, consistent, professional  
+**Effects:** `backdrop-filter: blur()` glassmorphism on sidebar/navbar, smooth hover transitions
 
 ---
 
 ## 📊 Dashboard Features
 
-- **Patient**: Health vitals (mock), upcoming appointments table, weekly activity chart, AI symptom checker
-- **Doctor**: Today's patients schedule, total patient count, weekly bar chart
-- **Receptionist**: System-wide appointment table with filter tabs, doughnut status chart, daily trend chart
+- **Patient**: Health vitals (mock), upcoming appointments table, weekly activity chart, AI symptom checker with quick-tag chips
+- **Doctor**: Today's patients schedule, total patient count, appointment completion rate, patient rating, weekly bar chart
+- **Receptionist**: System-wide appointment table with filter tabs (All/Booked/Cancelled), doughnut status chart, daily trend chart
 
 ---
 
 ## 🔒 Security
 
 - Passwords hashed with `werkzeug.security` (PBKDF2-HMAC-SHA256)
-- All routes protected with `@login_required`
-- Role enforcement on every sensitive endpoint (403 on violation)
+- All dashboard routes protected with `@login_required`
+- Role enforcement on every sensitive endpoint (returns 403 on violation)
 - `SECRET_KEY` and `MONGO_URI` loaded strictly from environment (never hardcoded)
 - `.env` excluded from version control via `.gitignore`

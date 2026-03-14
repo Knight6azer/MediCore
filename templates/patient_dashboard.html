@@ -2,14 +2,15 @@
 {% block title %}Patient Dashboard{% endblock %}
 {% block content %}
 <div class="page-header">
-    <h1>👋 Welcome back, {{ current_user.name }}</h1>
+    <h1>Welcome back, {{ current_user.name }}</h1>
     <p>Here's your health overview for today — {{ now }}</p>
 </div>
+
 
 <!-- Stats -->
 <div class="stats-grid">
     <div class="stat-card blue">
-        <div class="stat-icon blue">📅</div>
+        <div class="stat-icon blue"><i class="ph ph-calendar-check"></i></div>
         <div class="stat-data">
             <div class="stat-value" id="upcomingApptCount">—</div>
             <div class="stat-label">Upcoming Appointments</div>
@@ -17,7 +18,7 @@
         </div>
     </div>
     <div class="stat-card green">
-        <div class="stat-icon green">💚</div>
+        <div class="stat-icon green"><i class="ph ph-heartbeat"></i></div>
         <div class="stat-data">
             <div class="stat-value">94%</div>
             <div class="stat-label">Health Score</div>
@@ -25,7 +26,7 @@
         </div>
     </div>
     <div class="stat-card orange">
-        <div class="stat-icon orange">🔥</div>
+        <div class="stat-icon orange"><i class="ph ph-fire"></i></div>
         <div class="stat-data">
             <div class="stat-value">1,842</div>
             <div class="stat-label">Calories Burned</div>
@@ -33,7 +34,7 @@
         </div>
     </div>
     <div class="stat-card purple">
-        <div class="stat-icon purple">💊</div>
+        <div class="stat-icon purple"><i class="ph ph-pill"></i></div>
         <div class="stat-data">
             <div class="stat-value">3</div>
             <div class="stat-label">Medications Due</div>
@@ -41,6 +42,7 @@
         </div>
     </div>
 </div>
+
 
 <!-- Row 1 -->
 <div class="grid-cols-60-40 mb-20">
@@ -59,36 +61,42 @@
 
     <div style="display:flex;flex-direction:column;gap:20px;">
         <div class="card">
-            <div class="card-header"><div class="card-title">⚡ Quick Actions</div></div>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-                <a href="{{ url_for('appointments.book_appointment') }}" class="btn btn-primary" style="justify-content:center;">📅 Book Appointment</a>
-                <button class="btn btn-outline" style="justify-content:center;" onclick="document.getElementById('aiSection').scrollIntoView({behavior:'smooth'})">🤖 AI Symptom Check</button>
+            <div class="card-header"><div class="card-title">Quick Actions</div></div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <a href="{{ url_for('appointments.book_appointment') }}" class="btn btn-primary" style="justify-content:center;">
+                    <i class="ph ph-calendar-plus"></i> Book Appointment
+                </a>
+                <button class="btn btn-outline" style="justify-content:center;" onclick="document.getElementById('aiSection').scrollIntoView({behavior:'smooth'})">
+                    <i class="ph ph-robot"></i> AI Symptom Check
+                </button>
             </div>
         </div>
+
         <div class="card">
             <div class="card-header">
-                <div class="card-title">❤️ Health Vitals</div>
+                <div class="card-title">Health Vitals</div>
                 <span class="badge badge-success">Normal</span>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                <div style="text-align:center;padding:12px;background:var(--bg-primary);border-radius:8px;">
-                    <div style="font-size:22px;font-weight:700;color:var(--accent-red)">72</div>
-                    <div style="font-size:11px;color:var(--text-secondary)">Heart Rate (bpm)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div style="text-align:center;padding:16px;background:var(--primary-soft);border-radius:12px;border:1px solid var(--border);">
+                    <div style="font-size:24px;font-weight:700;color:var(--danger)">72</div>
+                    <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Heart Rate</div>
                 </div>
-                <div style="text-align:center;padding:12px;background:var(--bg-primary);border-radius:8px;">
-                    <div style="font-size:22px;font-weight:700;color:var(--accent-blue-lt)">120/80</div>
-                    <div style="font-size:11px;color:var(--text-secondary)">Blood Pressure</div>
+                <div style="text-align:center;padding:16px;background:var(--primary-soft);border-radius:12px;border:1px solid var(--border);">
+                    <div style="font-size:24px;font-weight:700;color:var(--primary)">120/80</div>
+                    <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Blood Pressure</div>
                 </div>
-                <div style="text-align:center;padding:12px;background:var(--bg-primary);border-radius:8px;">
-                    <div style="font-size:22px;font-weight:700;color:var(--accent-green)">98.6°</div>
-                    <div style="font-size:11px;color:var(--text-secondary)">Temperature (°F)</div>
+                <div style="text-align:center;padding:16px;background:var(--primary-soft);border-radius:12px;border:1px solid var(--border);">
+                    <div style="font-size:24px;font-weight:700;color:var(--success)">98.6°</div>
+                    <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Temperature</div>
                 </div>
-                <div style="text-align:center;padding:12px;background:var(--bg-primary);border-radius:8px;">
-                    <div style="font-size:22px;font-weight:700;color:var(--accent-purple)">99%</div>
-                    <div style="font-size:11px;color:var(--text-secondary)">SpO₂</div>
+                <div style="text-align:center;padding:16px;background:var(--primary-soft);border-radius:12px;border:1px solid var(--border);">
+                    <div style="font-size:24px;font-weight:700;color:var(--info)">99%</div>
+                    <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">SpO₂</div>
                 </div>
             </div>
         </div>
+
     </div>
 </div>
 
@@ -160,17 +168,18 @@ document.addEventListener('DOMContentLoaded', () => {
             labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
             datasets: [{
                 label: 'Calories', data: [1200,1900,1400,2100,1700,1300,1842],
-                borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.1)', tension: 0.4, fill: true, pointBackgroundColor: '#2563EB', pointRadius: 4
+                borderColor: 'hsl(221, 83%, 53%)', backgroundColor: 'hsla(221, 83%, 53%, 0.1)', tension: 0.4, fill: true, pointBackgroundColor: 'hsl(221, 83%, 53%)', pointRadius: 4
             },{
                 label: 'Steps (÷100)', data: [50,72,48,85,63,40,68],
-                borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.05)', tension: 0.4, fill: false, borderDash: [5,5], pointBackgroundColor: '#10B981', pointRadius: 4
+                borderColor: 'hsl(142, 70%, 45%)', backgroundColor: 'transparent', tension: 0.4, fill: false, borderDash: [5,5], pointBackgroundColor: 'hsl(142, 70%, 45%)', pointRadius: 4
             }]
         },
         options: { responsive:true, maintainAspectRatio:false,
-            plugins:{legend:{labels:{color:'#64748B',font:{family:'Inter',size:12}}}},
-            scales:{ x:{ticks:{color:'#64748B'},grid:{color:'#E2E8F0'}}, y:{ticks:{color:'#64748B'},grid:{color:'#E2E8F0'}} }
+            plugins:{legend:{labels:{color:'hsl(215, 16%, 47%)',font:{family:'Inter',size:12}}}},
+            scales:{ x:{ticks:{color:'hsl(215, 16%, 47%)'},grid:{color:'hsla(214, 32%, 91%, 0.5)'}}, y:{ticks:{color:'hsl(215, 16%, 47%)'},grid:{color:'hsla(214, 32%, 91%, 0.5)'}} }
         }
     });
+
 });
 
 const symptomMap = {

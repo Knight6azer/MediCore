@@ -2,13 +2,14 @@
 {% block title %}Doctor Dashboard{% endblock %}
 {% block content %}
 <div class="page-header">
-    <h1>🩺 Doctor Dashboard</h1>
+    <h1>Doctor Dashboard</h1>
     <p>Good day, Dr. {{ current_user.name }} — here's your schedule for today</p>
 </div>
 
+
 <div class="stats-grid">
     <div class="stat-card green">
-        <div class="stat-icon green">📅</div>
+        <div class="stat-icon green"><i class="ph ph-calendar-check"></i></div>
         <div class="stat-data">
             <div class="stat-value" id="todayApptCount">—</div>
             <div class="stat-label">Today's Appointments</div>
@@ -16,7 +17,7 @@
         </div>
     </div>
     <div class="stat-card blue">
-        <div class="stat-icon blue">👥</div>
+        <div class="stat-icon blue"><i class="ph ph-users-three"></i></div>
         <div class="stat-data">
             <div class="stat-value" id="totalPatients">—</div>
             <div class="stat-label">Total Patients</div>
@@ -24,7 +25,7 @@
         </div>
     </div>
     <div class="stat-card orange">
-        <div class="stat-icon orange">✅</div>
+        <div class="stat-icon orange"><i class="ph ph-trend-up"></i></div>
         <div class="stat-data">
             <div class="stat-value">92%</div>
             <div class="stat-label">Completion Rate</div>
@@ -32,7 +33,7 @@
         </div>
     </div>
     <div class="stat-card purple">
-        <div class="stat-icon purple">⭐</div>
+        <div class="stat-icon purple"><i class="ph ph-star"></i></div>
         <div class="stat-data">
             <div class="stat-value">4.8</div>
             <div class="stat-label">Patient Rating</div>
@@ -40,6 +41,7 @@
         </div>
     </div>
 </div>
+
 
 <div class="grid-cols-60-40">
     <div class="card">
@@ -55,16 +57,17 @@
     <div class="card">
         <div class="card-header"><div class="card-title">📊 Weekly Appointment Trend</div></div>
         <div class="chart-wrapper"><canvas id="weeklyChart"></canvas></div>
-        <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div style="background:var(--bg-primary);border-radius:8px;padding:12px;text-align:center;">
-                <div style="font-size:20px;font-weight:700;color:var(--accent-green)" id="allApptCount">—</div>
-                <div style="font-size:11px;color:var(--text-secondary)">Total Appointments</div>
+        <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="background:var(--primary-soft);border-radius:12px;padding:16px;text-align:center;border:1px solid var(--border)">
+                <div style="font-size:24px;font-weight:700;color:var(--primary)" id="allApptCount">—</div>
+                <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Total</div>
             </div>
-            <div style="background:var(--bg-primary);border-radius:8px;padding:12px;text-align:center;">
-                <div style="font-size:20px;font-weight:700;color:var(--accent-blue-lt)" id="upcomingCount">—</div>
-                <div style="font-size:11px;color:var(--text-secondary)">Upcoming</div>
+            <div style="background:var(--primary-soft);border-radius:12px;padding:16px;text-align:center;border:1px solid var(--border)">
+                <div style="font-size:24px;font-weight:700;color:var(--info)" id="upcomingCount">—</div>
+                <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Upcoming</div>
             </div>
         </div>
+
     </div>
 </div>
 {% endblock %}
@@ -105,10 +108,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const chartData = counts.some(v=>v>0) ? counts : [4,7,5,9,6,3,2];
             new Chart(document.getElementById('weeklyChart').getContext('2d'), {
                 type:'bar',
-                data:{ labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets:[{label:'Appointments', data:chartData, backgroundColor:'rgba(37,99,235,0.7)', borderColor:'#2563EB', borderWidth:1, borderRadius:6}] },
+                data:{ labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets:[{label:'Appointments', data:chartData, backgroundColor:'hsl(221, 83%, 53%)', borderRadius:10, barThickness:12}] },
                 options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
-                    scales:{ x:{ticks:{color:'#64748B'},grid:{display:false}}, y:{ticks:{color:'#64748B',stepSize:1},grid:{color:'#E2E8F0'}} } }
+                    scales:{ x:{ticks:{color:'hsl(215, 16%, 47%)',font:{family:'Inter'}},grid:{display:false}}, y:{ticks:{color:'hsl(215, 16%, 47%)',stepSize:1,font:{family:'Inter'}},grid:{color:'hsl(214, 32%, 91%)'}} } }
             });
+
         })
         .catch(() => { document.getElementById('docAppointmentsContainer').innerHTML = `<div class="empty-state"><p class="text-danger">Failed to load.</p></div>`; });
 });

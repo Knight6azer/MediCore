@@ -1,32 +1,40 @@
-/* =====================================================
-   MediCore – Dark SaaS Healthcare Dashboard
-   Design System & Global Styles
-   ===================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap');
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
-/* ── CSS Variables ── */
+/* ── CSS Variables (Modern HSL Design System) ── */
 :root {
-  --bg-primary:      #F1F5F9;
-  --bg-secondary:    #FFFFFF;
-  --bg-card:         #FFFFFF;
-  --bg-hover:        #F8FAFC;
-  --accent-blue:     #2563EB;
-  --accent-blue-lt:  #60A5FA;
-  --accent-orange:   #F59E0B;
-  --accent-green:    #10B981;
-  --accent-red:      #EF4444;
-  --accent-purple:   #8B5CF6;
-  --text-primary:    #0F172A;
-  --text-secondary:  #64748B;
-  --border:          #E2E8F0;
-  --shadow:          0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
-  --shadow-sm:       0 1px 3px 0 rgba(0,0,0,0.1), 0 1px 2px 0 rgba(0,0,0,0.06);
-  --radius:          12px;
-  --radius-sm:       8px;
-  --sidebar-w:       260px;
-  --navbar-h:        70px;
-  --transition:      all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Colors */
+  --p-h: 221; --p-s: 83%; --p-l: 53%; /* Primary Blue */
+  --primary:      hsl(var(--p-h), var(--p-s), var(--p-l));
+  --primary-soft: hsl(var(--p-h), var(--p-s), 96%);
+  --primary-dark: hsl(var(--p-h), var(--p-s), 40%);
+  
+  --bg-main:      hsl(210, 40%, 98%);
+  --bg-sidebar:   hsla(0, 0%, 100%, 0.8);
+  --bg-card:      hsl(0, 0%, 100%);
+  
+  --text-main:    hsl(222, 47%, 11%);
+  --text-muted:   hsl(215, 16%, 47%);
+  
+  --success:      hsl(142, 70%, 45%);
+  --warning:      hsl(38, 92%, 50%);
+  --danger:       hsl(0, 84%, 60%);
+  --info:         hsl(199, 89%, 48%);
+  
+  --border:       hsl(214, 32%, 91%);
+  --border-light: hsl(214, 32%, 95%);
+  
+  /* Shadows & Radius */
+  --shadow-sm:    0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow:       0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.05);
+  --shadow-soft:  0 20px 25px -5px rgb(0 0 0 / 0.05), 0 8px 10px -6px rgb(0 0 0 / 0.05);
+  
+  --radius:       16px;
+  --radius-sm:    10px;
+  --radius-lg:    24px;
+  
+  --sidebar-w:    280px;
+  --navbar-h:     72px;
+  --transition:   all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* ── Reset & Base ── */
@@ -55,7 +63,9 @@ a:hover { color: var(--accent-blue); }
 /* ── Sidebar ── */
 .sidebar {
   width: var(--sidebar-w);
-  background: var(--bg-secondary);
+  background: var(--bg-sidebar);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -70,79 +80,79 @@ a:hover { color: var(--accent-blue); }
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 22px 20px;
-  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  padding: 32px 24px;
 }
 
 .sidebar-brand .brand-icon {
-  width: 36px; height: 36px;
-  background: var(--accent-blue);
-  border-radius: 8px;
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--primary), #6366f1);
+  border-radius: var(--radius-sm);
   display: flex; align-items: center; justify-content: center;
-  font-size: 18px;
+  font-size: 20px;
   color: white;
+  box-shadow: 0 4px 12px rgba(37,99,235, 0.2);
 }
 
 .sidebar-brand .brand-name {
-  font-size: 18px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
   font-weight: 700;
-  color: var(--text-primary);
-  letter-spacing: -0.3px;
+  color: var(--text-main);
+  letter-spacing: -0.5px;
 }
 
 .sidebar-nav {
-  padding: 16px 12px;
+  padding: 8px 16px;
   flex: 1;
   list-style: none;
 }
 
 .nav-section-label {
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--text-secondary);
-  padding: 12px 8px 6px;
-}
-
-.sidebar-nav .nav-item {
-  margin-bottom: 2px;
+  letter-spacing: 1.2px;
+  color: var(--text-muted);
+  padding: 24px 12px 8px;
+  opacity: 0.8;
 }
 
 .sidebar-nav .nav-link {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: var(--radius-sm);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 14px;
   font-weight: 500;
   transition: var(--transition);
+  margin-bottom: 4px;
 }
 
 .sidebar-nav .nav-link:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .sidebar-nav .nav-link.active {
-  background: rgba(37,99,235,0.1);
-  color: var(--accent-blue);
-  font-weight: 600;
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 8px 16px -4px rgba(37,99,235, 0.25);
 }
 
 .sidebar-nav .nav-link .nav-icon {
-  font-size: 16px;
-  width: 20px;
-  text-align: center;
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
 }
 
 .sidebar-footer {
-  padding: 16px 12px;
+  padding: 24px 16px;
+  background: hsla(0, 0%, 100%, 0.5);
   border-top: 1px solid var(--border);
 }
+
 
 /* ── Main Content Area ── */
 .main-content {
@@ -156,16 +166,18 @@ a:hover { color: var(--accent-blue); }
 /* ── Top Navbar ── */
 .top-navbar {
   height: var(--navbar-h);
-  background: var(--bg-secondary);
+  background: hsla(0, 0%, 100%, 0.8);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 0 32px;
   position: sticky;
   top: 0;
   z-index: 50;
 }
+
 
 .navbar-search {
   display: flex;
@@ -429,11 +441,17 @@ a:hover { color: var(--accent-blue); }
 /* ── Cards ── */
 .card {
   background: var(--bg-card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
+  padding: 24px;
+  box-shadow: var(--shadow-soft);
+  transition: var(--transition);
 }
+
+.card:hover {
+  box-shadow: var(--shadow);
+}
+
 
 .card-header {
   display: flex;

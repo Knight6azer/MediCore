@@ -2,15 +2,19 @@
 {% block title %}Manage Doctors{% endblock %}
 {% block content %}
 <div class="page-header">
-    <h1>👨‍⚕️ Manage Doctors</h1>
+    <h1>Manage Doctors</h1>
     <p>Add, edit or remove doctors from the system</p>
 </div>
+
 
 <div class="card">
     <div class="card-header">
         <div><div class="card-title">Doctor Registry</div><div class="card-subtitle">{{ doctors|length }} doctor(s) registered</div></div>
-        <button class="btn btn-primary" onclick="document.getElementById('addModal').classList.add('active')">+ Add Doctor</button>
+        <button class="btn btn-primary" onclick="document.getElementById('addModal').classList.add('active')">
+            <i class="ph ph-plus-circle"></i> Add Doctor
+        </button>
     </div>
+
 
     {% if doctors %}
     <table class="dark-table">
@@ -22,21 +26,28 @@
                     <div style="font-weight:600">Dr. {{ doctor.name }}</div>
                 </td>
                 <td><span class="badge badge-info">{{ doctor.specialization }}</span></td>
-                <td>🕐 {{ doctor.working_hours_start }} – {{ doctor.working_hours_end }}</td>
-                <td>{{ doctor.slot_duration }} min</td>
+                <td><i class="ph ph-clock" style="color:var(--primary);margin-right:4px;"></i> {{ doctor.working_hours_start }} – {{ doctor.working_hours_end }}</td>
+                <td><i class="ph ph-timer" style="color:var(--text-muted);margin-right:4px;"></i> {{ doctor.slot_duration }} min</td>
+
                 <td>
-                    <button class="btn btn-outline btn-sm" onclick="openEdit('{{ doctor.id }}','{{ doctor.name }}','{{ doctor.specialization }}','{{ doctor.working_hours_start }}','{{ doctor.working_hours_end }}','{{ doctor.slot_duration }}')">✏️ Edit</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteDoctor('{{ doctor.id }}')" style="margin-left:6px;">🗑️ Delete</button>
+                    <button class="btn btn-outline btn-sm" onclick="openEdit('{{ doctor.id }}','{{ doctor.name }}','{{ doctor.specialization }}','{{ doctor.working_hours_start }}','{{ doctor.working_hours_end }}','{{ doctor.slot_duration }}')">
+                        <i class="ph ph-pencil-simple"></i> Edit
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteDoctor('{{ doctor.id }}')" style="margin-left:6px;">
+                        <i class="ph ph-trash"></i> Delete
+                    </button>
                 </td>
+
             </tr>
             {% endfor %}
         </tbody>
     </table>
     {% else %}
     <div class="empty-state">
-        <div class="empty-icon">👩‍⚕️</div>
+        <div class="empty-icon"><i class="ph ph-users"></i></div>
         <p>No doctors registered yet. Add your first doctor using the button above.</p>
     </div>
+
     {% endif %}
 </div>
 
@@ -44,9 +55,10 @@
 <div class="modal-overlay" id="addModal">
     <div class="modal-box">
         <div class="modal-header">
-            <span class="modal-title">➕ Add New Doctor</span>
-            <button class="modal-close" onclick="document.getElementById('addModal').classList.remove('active')">✕</button>
+            <span class="modal-title">Add New Doctor</span>
+            <button class="modal-close" onclick="document.getElementById('addModal').classList.remove('active')"><i class="ph ph-x"></i></button>
         </div>
+
         <form method="POST" action="{{ url_for('doctors.add_doctor') }}">
             <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-control" name="name" placeholder="Dr. Jane Smith" required></div>
             <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-control" name="email" placeholder="doctor@clinic.com" required></div>
@@ -69,9 +81,10 @@
 <div class="modal-overlay" id="editModal">
     <div class="modal-box">
         <div class="modal-header">
-            <span class="modal-title">✏️ Edit Doctor</span>
-            <button class="modal-close" onclick="document.getElementById('editModal').classList.remove('active')">✕</button>
+            <span class="modal-title">Edit Doctor</span>
+            <button class="modal-close" onclick="document.getElementById('editModal').classList.remove('active')"><i class="ph ph-x"></i></button>
         </div>
+
         <form id="editForm">
             <input type="hidden" id="edit_id">
             <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-control" id="edit_name" required></div>

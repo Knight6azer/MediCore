@@ -2,13 +2,14 @@
 {% block title %}Receptionist Dashboard{% endblock %}
 {% block content %}
 <div class="page-header">
-    <h1>🗂️ Receptionist Dashboard</h1>
+    <h1>Receptionist Dashboard</h1>
     <p>Hello, {{ current_user.name }} — manage today's clinic operations</p>
 </div>
 
+
 <div class="stats-grid">
     <div class="stat-card blue">
-        <div class="stat-icon blue">📅</div>
+        <div class="stat-icon blue"><i class="ph ph-calendar-check"></i></div>
         <div class="stat-data">
             <div class="stat-value">{{ appointments_today }}</div>
             <div class="stat-label">Appointments Today</div>
@@ -16,7 +17,7 @@
         </div>
     </div>
     <div class="stat-card green">
-        <div class="stat-icon green">👨‍⚕️</div>
+        <div class="stat-icon green"><i class="ph ph-stethoscope"></i></div>
         <div class="stat-data">
             <div class="stat-value">{{ doctors_count }}</div>
             <div class="stat-label">Doctors on Duty</div>
@@ -24,7 +25,7 @@
         </div>
     </div>
     <div class="stat-card orange">
-        <div class="stat-icon orange">⏳</div>
+        <div class="stat-icon orange"><i class="ph ph-clock-countdown"></i></div>
         <div class="stat-data">
             <div class="stat-value" id="pendingCount">—</div>
             <div class="stat-label">Pending Confirmation</div>
@@ -32,7 +33,7 @@
         </div>
     </div>
     <div class="stat-card purple">
-        <div class="stat-icon purple">📊</div>
+        <div class="stat-icon purple"><i class="ph ph-database"></i></div>
         <div class="stat-data">
             <div class="stat-value" id="totalCount">—</div>
             <div class="stat-label">Total in System</div>
@@ -41,16 +42,22 @@
     </div>
 </div>
 
-<div class="card mb-20" style="padding:16px 20px;">
+
+<div class="card mb-20" style="padding:20px 24px;">
     <div class="d-flex align-center gap-12">
-        <span style="font-weight:600;color:var(--text-secondary);font-size:13px;">QUICK ACTIONS</span>
-        <a href="{{ url_for('appointments.book_appointment') }}" class="btn btn-primary btn-sm">📅 Book Appointment</a>
-        <a href="{{ url_for('doctors.list_doctors') }}" class="btn btn-outline btn-sm">👨‍⚕️ Manage Doctors</a>
+        <span style="font-weight:700;color:var(--text-muted);font-size:11px;letter-spacing:1px;text-transform:uppercase;">Quick Actions</span>
+        <a href="{{ url_for('appointments.book_appointment') }}" class="btn btn-primary btn-sm">
+            <i class="ph ph-calendar-plus"></i> Book Appointment
+        </a>
+        <a href="{{ url_for('doctors.list_doctors') }}" class="btn btn-outline btn-sm">
+            <i class="ph ph-user-gear"></i> Manage Doctors
+        </a>
         <button class="btn btn-outline btn-sm" onclick="filterTable('all')">All</button>
         <button class="btn btn-outline btn-sm" onclick="filterTable('booked')">Booked</button>
         <button class="btn btn-outline btn-sm" onclick="filterTable('cancelled')">Cancelled</button>
     </div>
 </div>
+
 
 <div class="grid-cols-60-40">
     <div class="card">
@@ -99,9 +106,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const other = data.length - booked - cancelled;
             new Chart(document.getElementById('pieChart').getContext('2d'), {
                 type:'doughnut',
-                data:{ labels:['Booked','Cancelled','Other'], datasets:[{ data:[booked||1,cancelled,other], backgroundColor:['rgba(37,99,235,0.8)','rgba(239,68,68,0.8)','rgba(100,116,139,0.4)'], borderColor:['#2563EB','#EF4444','#64748B'], borderWidth:1 }] },
-                options:{ responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{legend:{position:'bottom',labels:{color:'#64748B',font:{size:12}}}} }
+                data:{ labels:['Booked','Cancelled','Other'], datasets:[{ data:[booked||1,cancelled,other], backgroundColor:['hsl(221, 83%, 53%)','hsl(0, 84%, 60%)','hsl(215, 16%, 47%)'], borderColor:['#fff','#fff','#fff'], borderWidth:2 }] },
+                options:{ responsive:true, maintainAspectRatio:false, cutout:'75%', plugins:{legend:{position:'bottom',labels:{color:'hsl(215, 16%, 47%)',usePointStyle:true,padding:20,font:{size:11,family:'Inter'}}}} }
             });
+
 
             const counts = new Array(7).fill(0);
             data.forEach(a => { if (!a.date) return; const d = new Date(a.date); counts[(d.getDay()+6)%7]++; });

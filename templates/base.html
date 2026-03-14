@@ -19,47 +19,54 @@
     <!-- ── Sidebar ── -->
     <aside class="sidebar">
         <div class="sidebar-brand">
-            <div class="brand-icon">🏥</div>
+            <div class="brand-icon">
+                <i class="ph ph-hospital"></i>
+            </div>
             <span class="brand-name">MediCore</span>
         </div>
+
 
         <ul class="sidebar-nav">
             <li class="nav-section-label">Main</li>
 
             <li class="nav-item">
                 <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint in ['patient_dashboard','doctor_dashboard','receptionist_dashboard'] %}active{% endif %}">
-                    <span class="nav-icon">📊</span> Dashboard
+                    <span class="nav-icon"><i class="ph ph-chart-pie-slice"></i></span> Dashboard
                 </a>
             </li>
+
 
             {% if current_user.role == 'patient' %}
             <li class="nav-item">
                 <a href="{{ url_for('appointments.book_appointment') }}" class="nav-link {% if request.endpoint == 'appointments.book_appointment' %}active{% endif %}">
-                    <span class="nav-icon">📅</span> Book Appointment
+                    <span class="nav-icon"><i class="ph ph-calendar-plus"></i></span> Book Appointment
                 </a>
             </li>
             {% endif %}
 
+
             {% if current_user.role == 'receptionist' %}
             <li class="nav-item">
                 <a href="{{ url_for('appointments.book_appointment') }}" class="nav-link {% if request.endpoint == 'appointments.book_appointment' %}active{% endif %}">
-                    <span class="nav-icon">📅</span> Book Appointment
+                    <span class="nav-icon"><i class="ph ph-calendar-plus"></i></span> Book Appointment
                 </a>
             </li>
             <li class="nav-item">
                 <a href="{{ url_for('doctors.list_doctors') }}" class="nav-link {% if request.endpoint == 'doctors.list_doctors' %}active{% endif %}">
-                    <span class="nav-icon">👨‍⚕️</span> Manage Doctors
+                    <span class="nav-icon"><i class="ph ph-user-gear"></i></span> Manage Doctors
                 </a>
             </li>
             {% endif %}
+
 
             <li class="nav-section-label">Account</li>
 
             <li class="nav-item">
                 <a href="{{ url_for('auth.logout') }}" class="nav-link">
-                    <span class="nav-icon">🚪</span> Logout
+                    <span class="nav-icon"><i class="ph ph-sign-out"></i></span> Logout
                 </a>
             </li>
+
         </ul>
 
         <div class="sidebar-footer">
@@ -81,16 +88,18 @@
         <!-- Top Navbar -->
         <nav class="top-navbar">
             <div class="navbar-search">
-                <span>🔍</span>
+                <i class="ph ph-magnifying-glass"></i>
                 <input type="text" placeholder="Search patients, doctors...">
             </div>
+
             <div class="navbar-right">
                 <!-- Notifications -->
                 <div class="dropdown-wrapper">
                     <div class="navbar-icon-btn" title="Notifications" id="notifToggle">
-                        🔔
+                        <i class="ph ph-bell"></i>
                         <span class="notif-badge"></span>
                     </div>
+
                     <div class="navbar-dropdown" id="notifDropdown">
                         <div class="dropdown-header">
                             <h4>Notifications</h4>
@@ -98,7 +107,8 @@
                         </div>
                         <div class="dropdown-list">
                             <div class="dropdown-item">
-                                <div class="dropdown-icon" style="color:var(--accent-blue)">📅</div>
+                                <div class="dropdown-icon" style="color:var(--primary)"><i class="ph ph-calendar-check"></i></div>
+
                                 <div class="dropdown-info">
                                     <div class="dropdown-title">New Appointment</div>
                                     <div class="dropdown-desc">Sarah Johnson booked for tomorrow at 10:00 AM.</div>
@@ -106,7 +116,8 @@
                                 </div>
                             </div>
                             <div class="dropdown-item">
-                                <div class="dropdown-icon" style="color:var(--accent-green)">✅</div>
+                                <div class="dropdown-icon" style="color:var(--success)"><i class="ph ph-check-circle"></i></div>
+
                                 <div class="dropdown-info">
                                     <div class="dropdown-title">System Update</div>
                                     <div class="dropdown-desc">MediCore v2.4.1 has been successfully deployed.</div>
@@ -114,7 +125,8 @@
                                 </div>
                             </div>
                             <div class="dropdown-item">
-                                <div class="dropdown-icon" style="color:var(--accent-orange)">⚠️</div>
+                                <div class="dropdown-icon" style="color:var(--warning)"><i class="ph ph-warning"></i></div>
+
                                 <div class="dropdown-info">
                                     <div class="dropdown-title">Security Alert</div>
                                     <div class="dropdown-desc">Unusual login attempt from a new device detected.</div>
@@ -126,7 +138,8 @@
                 </div>
 
                 <!-- Settings -->
-                <div class="navbar-icon-btn" title="Settings">⚙️</div>
+                <div class="navbar-icon-btn" title="Settings"><i class="ph ph-gear"></i></div>
+
 
                 <!-- User Profile -->
                 <div class="dropdown-wrapper">
@@ -144,17 +157,18 @@
                         </div>
                         <div class="user-menu-list">
                             <div class="user-menu-item">
-                                <span class="user-menu-icon">👤</span> Profile Settings
+                                <span class="user-menu-icon"><i class="ph ph-user"></i></span> Profile Settings
                             </div>
                             <div class="user-menu-item">
-                                <span class="user-menu-icon">🔒</span> Security
+                                <span class="user-menu-icon"><i class="ph ph-lock"></i></span> Security
                             </div>
                             <div class="user-menu-item">
-                                <span class="user-menu-icon">💳</span> Billing
+                                <span class="user-menu-icon"><i class="ph ph-credit-card"></i></span> Billing
                             </div>
                             <div class="user-menu-item logout" onclick="window.location.href='{{ url_for('auth.logout') }}'">
-                                <span class="user-menu-icon">🚪</span> Logout
+                                <span class="user-menu-icon"><i class="ph ph-sign-out"></i></span> Logout
                             </div>
+
                         </div>
                     </div>
                 </div>
